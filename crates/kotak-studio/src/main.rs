@@ -1,9 +1,9 @@
-//! Agent Blox Studio shell (GPUI). Deliberately NOT a Roblox Studio clone:
+//! Kotak Studio shell (GPUI). Deliberately NOT a Roblox Studio clone:
 //! our own layout, our own declarative `world.json` format. Every edit here
-//! goes through the same blox-core API the CLI (and later MCP) uses, so a
+//! goes through the same kotak-core API the CLI (and later MCP) uses, so a
 //! human and an AI agent are equal clients of the core.
 
-use blox_core::World;
+use kotak_core::World;
 use gpui::{
     div, prelude::*, px, rgb, size, App, Bounds, Context, FocusHandle, Focusable, Render,
     Window, WindowBounds, WindowOptions,
@@ -136,7 +136,7 @@ impl Render for Studio {
                 div().flex().flex_row().items_center().justify_between()
                     .px_4().py_3().bg(rgb(PANEL))
                     .child(div().text_lg().font_weight(gpui::FontWeight::BOLD)
-                        .child(format!("🌱 Agent Blox Studio — {}", self.world.name)))
+                        .child(format!("🌱 Kotak Studio — {}", self.world.name)))
                     .child(
                         div().id("save").px_4().py_2().rounded_full().bg(rgb(ACCENT)).cursor_pointer()
                             .text_color(rgb(0x10240f)).font_weight(gpui::FontWeight::BOLD)

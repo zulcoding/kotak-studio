@@ -1,16 +1,16 @@
 [package]
-name = "blox-studio"
+name = "kotak-studio"
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
-description = "GPUI studio shell for Agent Blox Studio"
+description = "GPUI studio shell for Kotak Studio"
 
 [[bin]]
-name = "blox-studio"
+name = "kotak-studio"
 path = "src/main.rs"
 
 [dependencies]
-blox-core = { path = "../blox-core" }
+kotak-core = { path = "../kotak-core" }
 serde_json = "1"
 # Same GPUI pin as ~/workspace/figcraft-gpui (crates.io gpui is stale).
 gpui = { git = "https://github.com/zed-industries/gpui", tag = "v0.3.0" }

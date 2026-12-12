@@ -19,7 +19,7 @@ jobs:
         run: cargo test --locked
       - name: Agent CLI smoke (validate + headless playtest)
         run: |
-          cargo run --locked -q -p blox-cli -- validate world.json
-          cargo run --locked -q -p blox-cli -- simulate world.json
+          cargo run --locked -q -p kotak-cli -- validate world.json
+          cargo run --locked -q -p kotak-cli -- simulate world.json
       - name: Web player syntax check
         run: node --check web/game.js

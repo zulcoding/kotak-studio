@@ -24,16 +24,16 @@ Standboard). Best practice first, keep it simple.
 ## Agent-first surface
 
 Agents are equal clients of the core: edit `world.json` only through core
-operations / the `blox` CLI (JSON in/out), playtest headlessly with
-`blox simulate`, and use `window.__blox` hooks in the web player.
+operations / the `kotak` CLI (JSON in/out), playtest headlessly with
+`kotak simulate`, and use `window.__kotak` hooks in the web player.
 MCP server wrapping the same commands is a planned slice.
 
 ## Local checks
 
 ```sh
 cargo test                                   # core + CLI
-cargo run -p blox-cli -- validate world.json
-cargo run -p blox-cli -- simulate world.json
-cargo run -p blox-studio -- world.json       # GPUI studio (desktop)
+cargo run -p kotak-cli -- validate world.json
+cargo run -p kotak-cli -- simulate world.json
+cargo run -p kotak-studio -- world.json       # GPUI studio (desktop)
 python3 -m http.server 8123                  # web player at /web/
 ```

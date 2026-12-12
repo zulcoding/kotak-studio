@@ -1,5 +1,5 @@
 [workspace]
 resolver = "2"
-members = ["crates/blox-core", "crates/blox-cli", "crates/blox-studio"]
+members = ["crates/kotak-core", "crates/kotak-cli", "crates/kotak-studio"]
 # Studio is GPUI; keep it out of default so core/cli tests stay fast.
-default-members = ["crates/blox-core", "crates/blox-cli"]
+default-members = ["crates/kotak-core", "crates/kotak-cli"]
