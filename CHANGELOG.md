@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Slice 2a: kotak-core to WASM for the web player (JS sim mirror
+  deleted; raw exports, 65,602 B gzipped), `schema_version: 1` enforced,
+  generic CLI `set-prop|add-entity|remove-entity` (`set-target` legacy),
+  deterministic contract fixed dt_ms=16 + `--seed` + `state_hash` with
+  native/WASM hash parity in CI. See ADR-0003 + docs/WORLD_SCHEMA_V1.md.
+
 - Renamed to **Kotak Studio** (game: **Kotak**), replacing the working
   name "Agent Blox Studio" (Rizky, 2026-12-13; see
   docs/adr/0002-rename-kotak-studio.md). Crates `kotak-core|kotak-cli|
