@@ -12,6 +12,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
       # Core + CLI are the default members; the GPUI studio needs a desktop
       # toolchain and is built/verified locally (see CONTRIBUTING.md).
@@ -22,4 +24,17 @@ jobs:
           cargo run --locked -q -p kotak-cli -- validate world.json
           cargo run --locked -q -p kotak-cli -- simulate world.json
       - name: Web player syntax check
-        run: node --check web/game.js
+        run: |
+          node --check web/game.js
+          node --check web/test-wasm.mjs
+      # Slice 2a: one simulation everywhere. Build kotak-core to WASM and
+      # prove native CLI and WASM (node) agree on the deterministic
+      # state_hash for the same seed + fixed dt.
+      - name: WASM core build + native/WASM hash parity
+        run: |
+          ./scripts/build-wasm.sh
+          native=$(cargo run --locked -q -p kotak-cli -- simulate world.json --seed 42)
+          wasm=$(node web/test-wasm.mjs 42)
+          echo "native: $native"
+          echo "wasm:   $wasm"
+          python3 -c "import json,sys; a=json.loads(sys.argv[1])['report']; b=json.loads(sys.argv[2])['report']; assert a['state_hash']==b['state_hash'], (a,b); assert a['won'] and b['won']; print('hash parity ok:', a['state_hash'])" "$native" "$wasm"

@@ -1,5 +1,6 @@
 {
   "name": "Desa Hijau Mini",
+  "schema_version": 1,
   "version": 1,
   "ground": {
     "size": [
