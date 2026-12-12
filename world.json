@@ -1,0 +1,426 @@
+{
+  "name": "Desa Hijau Mini",
+  "version": 1,
+  "ground": {
+    "size": [
+      44.0,
+      34.0
+    ],
+    "color": "#79c25f"
+  },
+  "spawn": [
+    0.0,
+    10.0
+  ],
+  "rabbit": {
+    "name": "Berry Rabbit",
+    "pos": [
+      3.0,
+      8.0
+    ],
+    "color": "#ffffff"
+  },
+  "minigame": {
+    "kind": "collect_berry",
+    "target": 15,
+    "collect_radius": 1.3,
+    "respawn_seconds": 8.0,
+    "player_speed": 6.5
+  },
+  "entities": [
+    {
+      "id": "house-1",
+      "kind": "house",
+      "name": "Rumah Merah",
+      "pos": [
+        -13.0,
+        -8.0
+      ],
+      "size": [
+        6.0,
+        4.0,
+        5.0
+      ],
+      "color": "#e8dcc3",
+      "roof_color": "#c94f4f",
+      "collidable": true
+    },
+    {
+      "id": "house-2",
+      "kind": "house",
+      "name": "Rumah Biru",
+      "pos": [
+        12.0,
+        -9.0
+      ],
+      "size": [
+        6.0,
+        4.0,
+        5.0
+      ],
+      "color": "#dfe9f5",
+      "roof_color": "#4f7fc9",
+      "collidable": true
+    },
+    {
+      "id": "house-3",
+      "kind": "house",
+      "name": "Rumah Kuning",
+      "pos": [
+        -14.0,
+        7.0
+      ],
+      "size": [
+        5.0,
+        3.5,
+        5.0
+      ],
+      "color": "#f5ecc8",
+      "roof_color": "#e0a83c",
+      "collidable": true
+    },
+    {
+      "id": "well",
+      "kind": "well",
+      "name": "Sumur Desa",
+      "pos": [
+        0.0,
+        -2.0
+      ],
+      "size": [
+        2.4,
+        1.2,
+        2.4
+      ],
+      "color": "#9aa3ad",
+      "collidable": true
+    },
+    {
+      "id": "tree-1",
+      "kind": "tree",
+      "name": "Pohon 1",
+      "pos": [
+        -7.0,
+        -13.0
+      ],
+      "size": [
+        1.2,
+        4.5,
+        1.2
+      ],
+      "color": "#8a5a33",
+      "roof_color": "#3e8e4f",
+      "collidable": true
+    },
+    {
+      "id": "tree-2",
+      "kind": "tree",
+      "name": "Pohon 2",
+      "pos": [
+        7.0,
+        -14.0
+      ],
+      "size": [
+        1.2,
+        5.0,
+        1.2
+      ],
+      "color": "#8a5a33",
+      "roof_color": "#35924a",
+      "collidable": true
+    },
+    {
+      "id": "tree-3",
+      "kind": "tree",
+      "name": "Pohon 3",
+      "pos": [
+        17.0,
+        4.0
+      ],
+      "size": [
+        1.2,
+        4.5,
+        1.2
+      ],
+      "color": "#8a5a33",
+      "roof_color": "#3e8e4f",
+      "collidable": true
+    },
+    {
+      "id": "tree-4",
+      "kind": "tree",
+      "name": "Pohon 4",
+      "pos": [
+        -18.0,
+        -3.0
+      ],
+      "size": [
+        1.2,
+        5.0,
+        1.2
+      ],
+      "color": "#8a5a33",
+      "roof_color": "#2f7d40",
+      "collidable": true
+    },
+    {
+      "id": "tree-5",
+      "kind": "tree",
+      "name": "Pohon 5",
+      "pos": [
+        5.0,
+        13.0
+      ],
+      "size": [
+        1.2,
+        4.0,
+        1.2
+      ],
+      "color": "#8a5a33",
+      "roof_color": "#3e8e4f",
+      "collidable": true
+    },
+    {
+      "id": "bush-1",
+      "kind": "bush",
+      "name": "Semak Berry 1",
+      "pos": [
+        -5.0,
+        4.0
+      ],
+      "size": [
+        2.2,
+        1.1,
+        2.2
+      ],
+      "color": "#2f7d40",
+      "collidable": false
+    },
+    {
+      "id": "bush-2",
+      "kind": "bush",
+      "name": "Semak Berry 2",
+      "pos": [
+        6.0,
+        3.0
+      ],
+      "size": [
+        2.2,
+        1.1,
+        2.2
+      ],
+      "color": "#35924a",
+      "collidable": false
+    },
+    {
+      "id": "bush-3",
+      "kind": "bush",
+      "name": "Semak Berry 3",
+      "pos": [
+        -9.0,
+        -3.0
+      ],
+      "size": [
+        2.2,
+        1.1,
+        2.2
+      ],
+      "color": "#2f7d40",
+      "collidable": false
+    },
+    {
+      "id": "bush-4",
+      "kind": "bush",
+      "name": "Semak Berry 4",
+      "pos": [
+        10.0,
+        -3.0
+      ],
+      "size": [
+        2.2,
+        1.1,
+        2.2
+      ],
+      "color": "#35924a",
+      "collidable": false
+    },
+    {
+      "id": "bush-5",
+      "kind": "bush",
+      "name": "Semak Berry 5",
+      "pos": [
+        -4.0,
+        -11.0
+      ],
+      "size": [
+        2.2,
+        1.1,
+        2.2
+      ],
+      "color": "#2f7d40",
+      "collidable": false
+    },
+    {
+      "id": "bush-6",
+      "kind": "bush",
+      "name": "Semak Berry 6",
+      "pos": [
+        4.0,
+        -12.0
+      ],
+      "size": [
+        2.2,
+        1.1,
+        2.2
+      ],
+      "color": "#35924a",
+      "collidable": false
+    },
+    {
+      "id": "bush-7",
+      "kind": "bush",
+      "name": "Semak Berry 7",
+      "pos": [
+        -17.0,
+        12.0
+      ],
+      "size": [
+        2.2,
+        1.1,
+        2.2
+      ],
+      "color": "#2f7d40",
+      "collidable": false
+    },
+    {
+      "id": "bush-8",
+      "kind": "bush",
+      "name": "Semak Berry 8",
+      "pos": [
+        16.0,
+        11.0
+      ],
+      "size": [
+        2.2,
+        1.1,
+        2.2
+      ],
+      "color": "#35924a",
+      "collidable": false
+    },
+    {
+      "id": "bush-9",
+      "kind": "bush",
+      "name": "Semak Berry 9",
+      "pos": [
+        0.0,
+        5.0
+      ],
+      "size": [
+        2.2,
+        1.1,
+        2.2
+      ],
+      "color": "#2f7d40",
+      "collidable": false
+    },
+    {
+      "id": "bush-10",
+      "kind": "bush",
+      "name": "Semak Berry 10",
+      "pos": [
+        -11.0,
+        13.0
+      ],
+      "size": [
+        2.2,
+        1.1,
+        2.2
+      ],
+      "color": "#35924a",
+      "collidable": false
+    }
+  ],
+  "berries": [
+    [
+      -5.0,
+      4.0
+    ],
+    [
+      -4.2,
+      3.4
+    ],
+    [
+      6.0,
+      3.0
+    ],
+    [
+      6.8,
+      3.6
+    ],
+    [
+      -9.0,
+      -3.0
+    ],
+    [
+      -8.2,
+      -3.6
+    ],
+    [
+      10.0,
+      -3.0
+    ],
+    [
+      10.8,
+      -2.4
+    ],
+    [
+      -4.0,
+      -11.0
+    ],
+    [
+      -3.2,
+      -11.6
+    ],
+    [
+      4.0,
+      -12.0
+    ],
+    [
+      4.8,
+      -11.4
+    ],
+    [
+      -17.0,
+      12.0
+    ],
+    [
+      -16.2,
+      11.4
+    ],
+    [
+      16.0,
+      11.0
+    ],
+    [
+      15.2,
+      11.6
+    ],
+    [
+      0.0,
+      5.0
+    ],
+    [
+      0.8,
+      4.4
+    ],
+    [
+      -11.0,
+      13.0
+    ],
+    [
+      -10.2,
+      12.4
+    ]
+  ]
+}

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Desa Hijau Mini — Collect Berry</title>
+<style>
+ html,body{margin:0;height:100%;overflow:hidden;background:#8fd0f0;font-family:system-ui,sans-serif}
+ #game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+ #hud{position:fixed;top:12px;right:12px;background:rgba(255,255,255,.88);border-radius:999px;
+   padding:6px 14px;font-weight:700;font-size:18px;color:#c62828;transition:opacity .6s;pointer-events:none}
+ #title{position:fixed;top:12px;left:12px;background:rgba(255,255,255,.75);border-radius:12px;
+   padding:6px 12px;font-weight:700;color:#2e5b33;pointer-events:none}
+ #hint{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.45);
+   color:#fff;border-radius:999px;padding:5px 14px;font-size:13px;pointer-events:none;white-space:nowrap}
+ #win{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.35)}
+ #win .card{background:#fff;border-radius:20px;padding:28px 36px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+ #win h1{margin:0 0 8px;color:#2e7d32} #win button{font-size:18px;font-weight:700;border:0;border-radius:999px;
+   padding:10px 26px;background:#43a047;color:#fff;cursor:pointer}
+ #joy{position:fixed;left:22px;bottom:44px;width:110px;height:110px;border-radius:50%;
+   background:rgba(255,255,255,.25);border:2px solid rgba(255,255,255,.6);display:none;touch-action:none}
+ #stick{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.85)}
+ @media(pointer:coarse){#joy{display:block}#hint{display:none}}
+</style></head><body>
+<canvas id="game"></canvas>
+<div id="title">🏡 Desa Hijau Mini</div>
+<div id="hud">🍓 0 / 15</div>
+<div id="hint">Gerak: WASD / tombol panah &nbsp;·&nbsp; Kumpulkan berry di semak!</div>
+<div id="joy"><div id="stick"></div></div>
+<div id="win"><div class="card"><h1>🎉 Hebat!</h1>
+<p>Kamu mengumpulkan semua berry.<br>Berry Rabbit sekarang mengikutimu! 🐰</p>
+<button id="again">Main Lagi</button></div></div>
+<script src="game.js"></script>
+</body></html>
