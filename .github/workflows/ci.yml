@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check-test-build:
+    name: Check, Test & Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      # Core + CLI are the default members; the GPUI studio needs a desktop
+      # toolchain and is built/verified locally (see CONTRIBUTING.md).
+      - name: Test core + CLI
+        run: cargo test --locked
+      - name: Agent CLI smoke (validate + headless playtest)
+        run: |
+          cargo run --locked -q -p blox-cli -- validate world.json
+          cargo run --locked -q -p blox-cli -- simulate world.json
+      - name: Web player syntax check
+        run: node --check web/game.js
