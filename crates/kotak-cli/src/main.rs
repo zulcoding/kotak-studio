@@ -1,7 +1,7 @@
 //! Agent-first CLI: every command prints JSON (except --help) so an AI
 //! agent can drive the studio without a GUI. Exit 0 = ok, 1 = problem.
 
-use blox_core::{simulate_bot, World};
+use kotak_core::{simulate_bot, World};
 use std::process::exit;
 
 fn load(path: &str) -> World {
@@ -41,7 +41,7 @@ fn main() {
         "set-target" => {
             let path = args.get(1).map(|s| s.as_str()).unwrap_or("world.json");
             let n: u32 = args.get(2).and_then(|s| s.parse().ok())
-                .unwrap_or_else(|| { println!("{}", serde_json::json!({"ok":false,"error":"usage: blox set-target <world.json> <n>"})); exit(1) });
+                .unwrap_or_else(|| { println!("{}", serde_json::json!({"ok":false,"error":"usage: kotak set-target <world.json> <n>"})); exit(1) });
             let mut w = load(path);
             if let Err(e) = w.set_target(n) {
                 println!("{}", serde_json::json!({"ok":false,"error":e})); exit(1);
@@ -51,7 +51,7 @@ fn main() {
             println!("{}", serde_json::json!({"ok":true,"target":n,"path":path}));
         }
         _ => {
-            println!("blox — agent-first CLI for Agent Blox Studio\n\nUSAGE:\n  blox validate   [world.json]\n  blox list       [world.json]\n  blox simulate   [world.json] [--max-seconds N]   headless bot playtest\n  blox set-target [world.json] <n>                  edit minigame target\n\nAll commands print JSON. Exit 0 = ok, 1 = problem.");
+            println!("kotak — agent-first CLI for Kotak Studio\n\nUSAGE:\n  kotak validate   [world.json]\n  kotak list       [world.json]\n  kotak simulate   [world.json] [--max-seconds N]   headless bot playtest\n  kotak set-target [world.json] <n>                  edit minigame target\n\nAll commands print JSON. Exit 0 = ok, 1 = problem.");
         }
     }
 }

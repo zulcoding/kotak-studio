@@ -5,7 +5,7 @@
 ## Verification (observed, not claimed)
 
 - [ ] `cargo test` — result:
-- [ ] `blox validate` / `blox simulate` — result:
+- [ ] `kotak validate` / `kotak simulate` — result:
 - [ ] Web player checked visually (screenshot) — or N/A, why:
 - [ ] GPUI studio built + screenshot — or N/A, why:
 - [ ] CI green on this head SHA

@@ -1,9 +1,9 @@
 [package]
-name = "blox-core"
+name = "kotak-core"
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
-description = "Authoritative deterministic game core for Agent Blox Studio"
+description = "Authoritative deterministic game core for Kotak Studio"
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }

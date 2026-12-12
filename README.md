@@ -1,4 +1,4 @@
-# 🌱 Agent Blox Studio — MVP slice 1
+# 🌱 Kotak Studio — MVP slice 1
 
 An **agent-first** Roblox-*like* game studio: Rust + GPUI studio, playable
 via web with low graphics, starting with ONE simple minigame
@@ -15,9 +15,9 @@ A human and an AI agent are **equal clients of the same core**:
 
 ```
             ┌──────────────────────────────┐
-  human ───▶│  GPUI studio (blox-studio)   │──┐
+  human ───▶│  GPUI studio (kotak-studio)   │──┐
             └──────────────────────────────┘  │
-  agent ───▶│  CLI `blox` (JSON in/out)    │──┼─▶ blox-core ─▶ world.json
+  agent ───▶│  CLI `kotak` (JSON in/out)    │──┼─▶ kotak-core ─▶ world.json
   agent ───▶│  MCP server (next slice)     │──┘   (authoritative,  (source of
             └──────────────────────────────┘       deterministic)  truth, text)
   player ──▶  web player (web/) reads world.json, low-graphics boxes
@@ -29,7 +29,7 @@ A human and an AI agent are **equal clients of the same core**:
   never ad-hoc file poking from the GUI.
 - The game tick is deterministic: same inputs + dt ⇒ same result, so an
   agent can playtest headlessly and trust the result.
-- The web player exposes `window.__blox` (state/world/teleport/reset) so a
+- The web player exposes `window.__kotak` (state/world/teleport/reset) so a
   headless agent can verify gameplay without a human.
 
 ## Layout
@@ -37,9 +37,9 @@ A human and an AI agent are **equal clients of the same core**:
 | Path | What |
 |---|---|
 | `world.json` | The world: ground, houses/trees/bushes (coloured boxes), spawn, rabbit, berries, minigame config |
-| `crates/blox-core` | World types, validation, deterministic tick (move/AABB collide/collect/win/rabbit-follow), bot simulator, tests |
-| `crates/blox-cli` | `blox` binary — agent CLI, JSON output |
-| `crates/blox-studio` | GPUI studio shell: Explorer, top-down map preview, Properties, berry-target +/−, Save |
+| `crates/kotak-core` | World types, validation, deterministic tick (move/AABB collide/collect/win/rabbit-follow), bot simulator, tests |
+| `crates/kotak-cli` | `kotak` binary — agent CLI, JSON output |
+| `crates/kotak-studio` | GPUI studio shell: Explorer, top-down map preview, Properties, berry-target +/−, Save |
 | `web/` | Static web player (Canvas pseudo-3D boxes, flat colours, blob shadows, capped pixel ratio, touch joystick) |
 
 ## Run it
@@ -52,13 +52,13 @@ python3 -m http.server 8123
 # open http://127.0.0.1:8123/web/   — WASD/arrows or touch joystick
 
 # 2) Agent CLI
-cargo run -p blox-cli -- validate world.json
-cargo run -p blox-cli -- list world.json
-cargo run -p blox-cli -- simulate world.json        # headless bot playtest
-cargo run -p blox-cli -- set-target world.json 15   # edit via core API
+cargo run -p kotak-cli -- validate world.json
+cargo run -p kotak-cli -- list world.json
+cargo run -p kotak-cli -- simulate world.json        # headless bot playtest
+cargo run -p kotak-cli -- set-target world.json 15   # edit via core API
 
 # 3) GPUI studio (native)
-cargo run -p blox-studio -- world.json
+cargo run -p kotak-studio -- world.json
 
 # Tests
 cargo test            # core + CLI (studio excluded from default-members)
@@ -70,10 +70,10 @@ All commands print one JSON object; exit 0 = ok, 1 = problem.
 
 | Command | Result |
 |---|---|
-| `blox validate [world.json]` | `{ok, world, problems[]}` |
-| `blox list [world.json]` | entities, spawn, target, berry count |
-| `blox simulate [world.json] [--max-seconds N]` | bot playtest report: won, collected, seconds, rabbit_following |
-| `blox set-target [world.json] <n>` | edits minigame target through core, rewrites world.json |
+| `kotak validate [world.json]` | `{ok, world, problems[]}` |
+| `kotak list [world.json]` | entities, spawn, target, berry count |
+| `kotak simulate [world.json] [--max-seconds N]` | bot playtest report: won, collected, seconds, rabbit_following |
+| `kotak set-target [world.json] <n>` | edits minigame target through core, rewrites world.json |
 
 ### Planned MCP tools (next slice, not built yet)
 
@@ -114,7 +114,7 @@ place.rbxl ─▶ parse (prior art: rbx-dom / rbx-native's rbx_binary+rbx_dom,
 ## Scripting decision log
 
 - **Slice 1 (now): declarative only.** Minigame behaviour is data in
-  `world.json` (`kind`, `target`, radii, speeds) interpreted by blox-core.
+  `world.json` (`kind`, `target`, radii, speeds) interpreted by kotak-core.
   No VM, no user code — smallest thing that plays.
 - **Slice 2 candidate: Luau.** Gemini research (2026-12-12, confidence
   8/10): declarative first + Luau imperative scripting next; fallback
@@ -143,7 +143,7 @@ place.rbxl ─▶ parse (prior art: rbx-dom / rbx-native's rbx_binary+rbx_dom,
 
 Multiplayer, accounts, avatar shop/economy, Luau scripting runtime,
 `.rbxl` import (designed above), real 3D/wgpu renderer, WASM build of
-blox-core (web player currently mirrors core logic in JS — honest gap,
+kotak-core (web player currently mirrors core logic in JS — honest gap,
 next slice compiles core to WASM so JS is rendering only).
 
 ## Task record
@@ -151,7 +151,7 @@ next slice compiles core to WASM so JS is rendering only).
 - 2026-12-12: MVP slice 1 built per Rizky's direction: simple first, one
   minigame, agent-first, own format/studio (not Roblox Studio/.rbxl).
   Verified: `cargo test` 7/7 core tests pass (incl. bot finishes the
-  minigame); `blox validate/simulate/set-target` JSON ok (bot: won,
+  minigame); `kotak validate/simulate/set-target` JSON ok (bot: won,
   15/15, rabbit following); web player screenshotted desktop + mobile +
   win card (`screenshots/web-*.png`); GPUI studio compiled and
   screenshotted under Xvfb (`screenshots/studio-gpui.png`).

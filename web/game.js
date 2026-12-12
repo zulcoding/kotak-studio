@@ -1,5 +1,5 @@
-// Low-graphics web player. Mirrors crates/blox-core tick logic for slice 1;
-// next slice compiles blox-core to WASM so this file becomes rendering only.
+// Low-graphics web player. Mirrors crates/kotak-core tick logic for slice 1;
+// next slice compiles kotak-core to WASM so this file becomes rendering only.
 'use strict';
 const cv = document.getElementById('game'), ctx = cv.getContext('2d');
 const hud = document.getElementById('hud');
@@ -172,7 +172,7 @@ function moveJoy(e) {
   stick.style.left = (35 + dx*32) + 'px'; stick.style.top = (35 + dz*32) + 'px';
 }
 // Agent/test hooks: lets a headless agent verify state without a human.
-window.__blox = { get state(){ return S; }, get world(){ return W; },
+window.__kotak = { get state(){ return S; }, get world(){ return W; },
   teleport(x,z){ S.player=[x,z]; }, reset };
 loadWorld().then(w => { W = w; reset();
   const demo = new URLSearchParams(location.search).get('demo');

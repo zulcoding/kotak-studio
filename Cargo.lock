@@ -609,32 +609,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "blox-cli"
-version = "0.1.0"
-dependencies = [
- "blox-core",
- "serde_json",
-]
-
-[[package]]
-name = "blox-core"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "blox-studio"
-version = "0.1.0"
-dependencies = [
- "blox-core",
- "gpui",
- "gpui_platform",
- "serde_json",
-]
-
-[[package]]
 name = "built"
 version = "0.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2667,6 +2641,32 @@ name = "khronos_api"
 version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc"
+
+[[package]]
+name = "kotak-cli"
+version = "0.1.0"
+dependencies = [
+ "kotak-core",
+ "serde_json",
+]
+
+[[package]]
+name = "kotak-core"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "kotak-studio"
+version = "0.1.0"
+dependencies = [
+ "gpui",
+ "gpui_platform",
+ "kotak-core",
+ "serde_json",
+]
 
 [[package]]
 name = "kurbo"
