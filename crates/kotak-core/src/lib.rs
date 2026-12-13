@@ -91,6 +91,32 @@ impl World {
             p.push(format!("unknown minigame kind '{}'", self.minigame.kind));
         }
         if self.minigame.target == 0 { p.push("minigame.target must be >= 1".into()); }
+        // Non-finite floats serialize as JSON null and cannot be read
+        // back, so they are always a validation problem (Dot P2).
+        let finite = |p: &mut Vec<String>, name: &str, v: f32| {
+            if !v.is_finite() { p.push(format!("{name} must be finite, got {v}")); }
+        };
+        finite(&mut p, "ground.size[0]", self.ground.size[0]);
+        finite(&mut p, "ground.size[1]", self.ground.size[1]);
+        finite(&mut p, "spawn[0]", self.spawn[0]);
+        finite(&mut p, "spawn[1]", self.spawn[1]);
+        finite(&mut p, "rabbit.pos[0]", self.rabbit.pos[0]);
+        finite(&mut p, "rabbit.pos[1]", self.rabbit.pos[1]);
+        finite(&mut p, "minigame.collect_radius", self.minigame.collect_radius);
+        finite(&mut p, "minigame.respawn_seconds", self.minigame.respawn_seconds);
+        finite(&mut p, "minigame.player_speed", self.minigame.player_speed);
+        for e in &self.entities {
+            for (i, v) in e.pos.iter().enumerate() {
+                finite(&mut p, &format!("entity '{}' pos[{i}]", e.id), *v);
+            }
+            for (i, v) in e.size.iter().enumerate() {
+                finite(&mut p, &format!("entity '{}' size[{i}]", e.id), *v);
+            }
+        }
+        for (i, b) in self.berries.iter().enumerate() {
+            finite(&mut p, &format!("berry {i} pos[0]"), b[0]);
+            finite(&mut p, &format!("berry {i} pos[1]"), b[1]);
+        }
         if self.berries.is_empty() { p.push("no berries placed".into()); }
         if (self.berries.len() as u32) < self.minigame.target && self.minigame.respawn_seconds <= 0.0 {
             p.push("berries < target and respawn disabled: minigame cannot be finished".into());
@@ -127,7 +153,15 @@ impl World {
             v.as_str().map(|s| s.to_string()).ok_or_else(|| format!("{p} must be a string"))
         }
         fn as_f32(v: &serde_json::Value, p: &str) -> Result<f32, String> {
-            v.as_f64().map(|n| n as f32).ok_or_else(|| format!("{p} must be a number"))
+            // Reject non-finite / out-of-f32-range BEFORE mutating: an
+            // infinite f32 serializes as JSON null, which then fails to
+            // parse back — the edit would brick the world file (Dot P2).
+            let n = v.as_f64().ok_or_else(|| format!("{p} must be a number"))?;
+            let f = n as f32;
+            if !n.is_finite() || !f.is_finite() {
+                return Err(format!("{p} must be a finite number within f32 range, got {n}"));
+            }
+            Ok(f)
         }
         fn as_vec<const N: usize>(v: &serde_json::Value, p: &str) -> Result<[f32; N], String> {
             let a = v.as_array().ok_or_else(|| format!("{p} must be an array of {N} numbers"))?;
@@ -178,6 +212,9 @@ impl World {
         if e.id.is_empty() { return Err("entity id must not be empty".into()); }
         if self.entities.iter().any(|x| x.id == e.id) {
             return Err(format!("entity id '{}' already exists", e.id));
+        }
+        if e.pos.iter().chain(e.size.iter()).any(|v| !v.is_finite()) {
+            return Err(format!("entity '{}' pos/size must be finite numbers within f32 range", e.id));
         }
         self.entities.push(e);
         Ok(())
@@ -423,6 +460,33 @@ mod tests {
         assert_eq!(w.remove_entity("sign-1").unwrap().id, "sign-1");
         assert!(w.remove_entity("sign-1").is_err());
         assert_eq!(w.validate(), Vec::<String>::new());
+    }
+    #[test] fn non_finite_edit_rejected_world_unchanged() {
+        // Dot P2 regression: 1e300 is a finite f64 but overflows f32 to
+        // infinity, which serializes as JSON null and bricks the file.
+        let mut w = default_world();
+        let before = w.to_json();
+        for (path, value) in [
+            ("minigame.player_speed", serde_json::json!(1e300)),
+            ("minigame.collect_radius", serde_json::json!(-1e300)),
+            ("spawn", serde_json::json!([1e300, 0.0])),
+            ("entity:well.pos", serde_json::json!([0.0, 1e300])),
+            ("entity:well.size", serde_json::json!([1.0, 1e300, 1.0])),
+        ] {
+            let err = w.set_prop(path, &value).unwrap_err();
+            assert!(err.contains("finite"), "{path}: {err}");
+        }
+        assert_eq!(w.to_json(), before, "rejected edits must not mutate");
+        assert_eq!(w.validate(), Vec::<String>::new());
+        // add-entity with an overflowing coordinate is rejected too.
+        let e: Entity = serde_json::from_str(
+            r##"{"id":"bad-1","kind":"sign","name":"Bad","pos":[1e300,0.0],
+                "size":[1.0,1.0,1.0],"color":"#000000"}"##).unwrap();
+        assert!(w.add_entity(e).is_err());
+        assert_eq!(w.to_json(), before);
+        // A world that somehow holds a non-finite value fails validate().
+        w.minigame.player_speed = f32::INFINITY;
+        assert!(w.validate().iter().any(|p| p.contains("player_speed")), "{:?}", w.validate());
     }
     #[test] fn seeded_simulate_hash_stable() {
         let w = default_world();

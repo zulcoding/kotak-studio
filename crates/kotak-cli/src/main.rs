@@ -12,7 +12,14 @@ fn load(path: &str) -> World {
 }
 
 fn save(path: &str, w: &World) {
-    std::fs::write(path, w.to_json() + "\n")
+    // Round-trip guard (Dot P2): never write a world that cannot be read
+    // back (e.g. a non-finite f32 serializing as JSON null). On failure
+    // the file on disk is left untouched.
+    let text = w.to_json();
+    if let Err(e) = World::from_json(&text) {
+        fail(format!("refusing to save unreadable world: {e}"));
+    }
+    std::fs::write(path, text + "\n")
         .unwrap_or_else(|e| { println!("{}", serde_json::json!({"ok":false,"error":e.to_string()})); exit(1) });
 }
 fn fail(e: String) -> ! {
