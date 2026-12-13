@@ -1,5 +1,5 @@
 use rustia::RustiaBuilder;
-use rustia_spike::{make_vm, tick, MINIGAME};
+use rustia_spike::{make_vm, run_ticks_seed, tick, MINIGAME};
 use std::time::Instant;
 
 fn pct(sorted: &[f64], p: f64) -> f64 {
@@ -44,4 +44,38 @@ fn main() {
     println!("rustia mem bomb: err={} elapsed={:.3}ms", r.is_err(), t.elapsed().as_secs_f64()*1000.0);
     if let Err(e) = r { println!("rustia mem error: {}", e.report()); }
     println!("rustia host alive after sandbox tests");
+
+    // P2-01 fuel-first: realistic per-tick fuel (200k) + 8 MiB memory cap.
+    // The earlier slow trip used fuel=50M, i.e. memory cap alone. With the
+    // planned slice-2c budget, fuel must stop allocation churn first.
+    for budget in [200_000u64, 50_000] {
+      for (name, src) in [
+        ("table-bomb", "local t={} for i=1,100000000 do t[i]={i,i+1,i+2,i+3, string.rep('x',i%97+1)} end return #t"),
+        ("string-churn", "local s='' for i=1,100000000 do s=s..string.rep('x',1024) end return #s"),
+        ("single-huge-rep", "return #string.rep('x', 64*1024*1024)"),
+      ] {
+        let mut vm = RustiaBuilder::deterministic()
+            .fuel(budget).memory_limit_bytes(8*1024*1024).build().unwrap();
+        let t = Instant::now();
+        let r = vm.load(src).source_name("bomb-fuel-first.luau").eval::<f64>();
+        println!("rustia fuel-first fuel={budget} {name}: err={} elapsed={:.3}ms", r.is_err(), t.elapsed().as_secs_f64()*1000.0);
+        if let Err(e) = r { println!("rustia fuel-first fuel={budget} {name} error: {}", e.report()); }
+      }
+    }
+    println!("rustia host alive after fuel-first tests");
+
+    // Fuel sizing: smallest budget that still runs one tick200.
+    for budget in [10_000u64, 25_000, 50_000, 100_000, 200_000] {
+        let mut vm = RustiaBuilder::deterministic().fuel(budget).build().unwrap();
+        let load = vm.load(rustia_spike::COMMON).source_name("common.luau").exec();
+        let r = load.and_then(|_| vm.load("return tick()").source_name("tick.luau").eval::<f64>());
+        println!("rustia tick200 fuel={budget} ok={}", r.is_ok());
+    }
+
+    // P2-02 determinism repeated: 3 seeds x 5 native runs, 1,000 ticks each.
+    for seed in [42u32, 7, 123_456] {
+        let hashes: Vec<f64> = (0..5).map(|_| run_ticks_seed(1000, seed)).collect();
+        let identical = hashes.iter().all(|h| *h == hashes[0]);
+        println!("rustia determinism native seed={seed} runs=5 hash={:.0} identical={identical}", hashes[0]);
+    }
 }

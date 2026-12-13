@@ -1,6 +1,6 @@
 -- Shared spike workload: 200 entities, deterministic integer-ish math.
 local entities = {}
-local state = 42
+local state = SEED or 42
 local function rnd()
 	state = (state * 1103515245 + 12345) % 2147483648
 	return state

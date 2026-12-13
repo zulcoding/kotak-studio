@@ -9,7 +9,7 @@ edition = "2021"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-mlua = { version = "0.12", features = ["luau", "vendored"] }
+mlua = { version = "=0.12.3", features = ["luau", "vendored"] }
 
 [profile.release]
 opt-level = "s"

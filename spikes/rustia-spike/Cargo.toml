@@ -9,7 +9,7 @@ edition = "2021"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-rustia = { version = "0.2", default-features = false }
+rustia = { version = "=0.2.0", default-features = false }
 
 [profile.release]
 opt-level = "s"
