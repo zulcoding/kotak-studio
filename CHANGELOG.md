@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Slice 2b spike: Rustia vs mlua Luau runtime measured (wasm32 build,
+  size, tick p50/p99 native+WASM, determinism, sandbox fuel/memory,
+  minigame script). Verdict: adopt Rustia (ADR-0004); mlua C++ needs
+  wasi-sdk/Emscripten for bare WASM. Report:
+  docs/spikes/slice2b-rustia-vs-mlua.md, code in spikes/ (excluded
+  from workspace/CI). No game/web behavior change.
+
 - Dot review fix round (PR #2, 84/100 → re-review): CLI/core reject
   non-finite / out-of-f32-range numeric edits before mutating (they
   serialized as JSON `null` and bricked the world file), `validate()`
