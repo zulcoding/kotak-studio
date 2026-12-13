@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Dot review fix round (PR #2, 84/100 → re-review): CLI/core reject
+  non-finite / out-of-f32-range numeric edits before mutating (they
+  serialized as JSON `null` and bricked the world file), `validate()`
+  flags non-finite floats, CLI save round-trip guard, regression test;
+  CI now parity-tests the committed `web/kotak_core.wasm` before
+  rebuilding it, so a stale shipped module fails CI.
 - Slice 2a: kotak-core to WASM for the web player (JS sim mirror
   deleted; raw exports, 65,602 B gzipped), `schema_version: 1` enforced,
   generic CLI `set-prop|add-entity|remove-entity` (`set-target` legacy),
