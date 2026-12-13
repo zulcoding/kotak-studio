@@ -3,3 +3,11 @@ resolver = "2"
 members = ["crates/kotak-core", "crates/kotak-cli", "crates/kotak-studio"]
 # Studio is GPUI; keep it out of default so core/cli tests stay fast.
 default-members = ["crates/kotak-core", "crates/kotak-cli"]
+
+[profile.release]
+# Small WASM bundle for the low-graphics web player; native release
+# builds get the same size optimisation, which is fine at this scale.
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

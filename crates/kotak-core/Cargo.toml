@@ -5,6 +5,11 @@ edition = "2021"
 license = "MIT"
 description = "Authoritative deterministic game core for Kotak Studio"
 
+[lib]
+# rlib for native clients, cdylib for the wasm32 web build (raw exports,
+# no wasm-bindgen: see docs/adr/0003-slice2a-wasm-core.md).
+crate-type = ["rlib", "cdylib"]
+
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

@@ -1,4 +1,4 @@
-# 🌱 Kotak Studio — MVP slice 1
+# 🌱 Kotak Studio — slice 2a (WASM core)
 
 An **agent-first** Roblox-*like* game studio: Rust + GPUI studio, playable
 via web with low graphics, starting with ONE simple minigame
@@ -20,7 +20,7 @@ A human and an AI agent are **equal clients of the same core**:
   agent ───▶│  CLI `kotak` (JSON in/out)    │──┼─▶ kotak-core ─▶ world.json
   agent ───▶│  MCP server (next slice)     │──┘   (authoritative,  (source of
             └──────────────────────────────┘       deterministic)  truth, text)
-  player ──▶  web player (web/) reads world.json, low-graphics boxes
+  player ──▶  web player (web/) runs kotak-core as WASM, low-graphics boxes
 ```
 
 - `world.json` is declarative text: diffable, reviewable, agent-editable.
@@ -40,7 +40,9 @@ A human and an AI agent are **equal clients of the same core**:
 | `crates/kotak-core` | World types, validation, deterministic tick (move/AABB collide/collect/win/rabbit-follow), bot simulator, tests |
 | `crates/kotak-cli` | `kotak` binary — agent CLI, JSON output |
 | `crates/kotak-studio` | GPUI studio shell: Explorer, top-down map preview, Properties, berry-target +/−, Save |
-| `web/` | Static web player (Canvas pseudo-3D boxes, flat colours, blob shadows, capped pixel ratio, touch joystick) |
+| `web/` | Static web player: rendering/input only, simulation is `kotak_core.wasm` (slice 2a) |
+| `scripts/build-wasm.sh` | Rebuild `web/kotak_core.wasm` from kotak-core (plain cargo, raw exports) |
+| `docs/WORLD_SCHEMA_V1.md` | world.json schema_version 1 + deterministic contract |
 
 ## Run it
 
@@ -54,8 +56,11 @@ python3 -m http.server 8123
 # 2) Agent CLI
 cargo run -p kotak-cli -- validate world.json
 cargo run -p kotak-cli -- list world.json
-cargo run -p kotak-cli -- simulate world.json        # headless bot playtest
-cargo run -p kotak-cli -- set-target world.json 15   # edit via core API
+cargo run -p kotak-cli -- simulate world.json --seed 42  # bot playtest + state_hash
+cargo run -p kotak-cli -- set-prop world.json minigame.target 15
+cargo run -p kotak-cli -- add-entity world.json '{"id":"sign-1","kind":"sign","name":"Papan","pos":[1,2],"size":[1,1,0.2],"color":"#a1887f"}'
+cargo run -p kotak-cli -- remove-entity world.json sign-1
+./scripts/build-wasm.sh                              # rebuild web WASM core
 
 # 3) GPUI studio (native)
 cargo run -p kotak-studio -- world.json
@@ -72,8 +77,11 @@ All commands print one JSON object; exit 0 = ok, 1 = problem.
 |---|---|
 | `kotak validate [world.json]` | `{ok, world, problems[]}` |
 | `kotak list [world.json]` | entities, spawn, target, berry count |
-| `kotak simulate [world.json] [--max-seconds N]` | bot playtest report: won, collected, seconds, rabbit_following |
-| `kotak set-target [world.json] <n>` | edits minigame target through core, rewrites world.json |
+| `kotak simulate [world.json] [--max-seconds N] [--seed N]` | bot playtest: won, collected, seconds, rabbit_following, seed, dt_ms, ticks, state_hash |
+| `kotak set-prop <world.json> <path> <json-value>` | generic edit, e.g. `minigame.target 15`, `entity:well.color '"#123456"'` |
+| `kotak add-entity <world.json> '<entity-json>'` | add entity (unique id), validated before write |
+| `kotak remove-entity <world.json> <id>` | remove entity by id |
+| `kotak set-target [world.json] <n>` | legacy alias of `set-prop minigame.target` |
 
 ### Planned MCP tools (next slice, not built yet)
 
@@ -141,10 +149,19 @@ place.rbxl ─▶ parse (prior art: rbx-dom / rbx-native's rbx_binary+rbx_dom,
 
 ## Intentionally out of scope (slice 1)
 
-Multiplayer, accounts, avatar shop/economy, Luau scripting runtime,
-`.rbxl` import (designed above), real 3D/wgpu renderer, WASM build of
-kotak-core (web player currently mirrors core logic in JS — honest gap,
-next slice compiles core to WASM so JS is rendering only).
+Multiplayer, accounts, avatar shop/economy, Luau scripting runtime
+(Rustia vs mlua spike is slice 2b), MCP server, second minigame,
+`.rbxl` import (designed above), real 3D/wgpu renderer.
+
+## Slice 2a (2026-12-13)
+
+WASM core first (Gemini order, Rizky approved): kotak-core compiled to
+`web/kotak_core.wasm` (178,044 B, 65,602 gzipped, raw exports — ADR-0003),
+JS sim mirror deleted; `schema_version: 1` enforced; generic CLI verbs
+`set-prop|add-entity|remove-entity`; deterministic contract fixed
+`dt_ms=16` + `--seed` + `state_hash`, native/WASM hash parity asserted
+in CI (seed 42). Web player verified headless (screenshot
+`screenshots/web-wasm-slice2a.png`, win card via `?demo=win`).
 
 ## Task record
 

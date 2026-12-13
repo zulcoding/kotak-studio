@@ -1,63 +1,71 @@
-// Low-graphics web player. Mirrors crates/kotak-core tick logic for slice 1;
-// next slice compiles kotak-core to WASM so this file becomes rendering only.
+// Low-graphics web player. Slice 2a: simulation is kotak-core compiled
+// to WASM (web/kotak_core.wasm) — this file is rendering + input only,
+// there is no JS mirror of the game logic anymore.
 'use strict';
 const cv = document.getElementById('game'), ctx = cv.getContext('2d');
 const hud = document.getElementById('hud');
 let W = null, S = null, keys = {}, joy = {x:0, z:0}, hudTimer = 0, last = performance.now();
+let ex = null; // WASM exports
+const FIXED_DT_MS = 16; // must match kotak_core::FIXED_DT_MS
+let accumulator = 0, lastCollected = -1, winShown = false;
 
-async function loadWorld() {
-  for (const url of ['../world.json', 'world.json']) {
-    try { const r = await fetch(url); if (r.ok) return await r.json(); } catch (e) {}
+async function fetchFirst(urls, asText) {
+  for (const url of urls) {
+    try { const r = await fetch(url); if (r.ok) return asText ? await r.text() : await r.arrayBuffer(); } catch (e) {}
   }
-  throw new Error('world.json not found — serve the project root, see README');
+  throw new Error(urls[0] + ' not found — serve the project root, see README');
+}
+function readOut() {
+  return JSON.parse(new TextDecoder().decode(
+    new Uint8Array(ex.memory.buffer, ex.kotak_out_ptr(), ex.kotak_out_len())));
+}
+function callWithText(fn, text, ...rest) {
+  const bytes = new TextEncoder().encode(text);
+  const ptr = ex.kotak_alloc(bytes.length);
+  new Uint8Array(ex.memory.buffer, ptr, bytes.length).set(bytes);
+  const rc = fn(ptr, bytes.length, ...rest);
+  ex.kotak_dealloc(ptr, bytes.length);
+  const out = readOut();
+  if (rc !== 0) throw new Error(out.error || 'kotak-core WASM error');
+  return out;
+}
+async function loadCore() {
+  const [worldText, wasmBytes] = await Promise.all([
+    fetchFirst(['../world.json', 'world.json'], true),
+    fetchFirst(['kotak_core.wasm', 'web/kotak_core.wasm'], false),
+  ]);
+  W = JSON.parse(worldText); // rendering data only; sim parses it in Rust
+  const { instance } = await WebAssembly.instantiate(wasmBytes, {});
+  ex = instance.exports;
+  S = callWithText(ex.kotak_init, worldText, 1);
+}
+function applyState(next) {
+  S = next;
+  if (S.collected !== lastCollected) { lastCollected = S.collected; showHud(); }
+  if (S.won && !winShown) { winShown = true;
+    document.getElementById('win').style.display = 'flex'; }
 }
 function reset() {
-  S = { player: [...W.spawn], rabbit: [...W.rabbit.pos], facing: 0, moving: false,
-        berries: W.berries.map(p => ({pos: p, cooldown: 0})),
-        collected: 0, won: false, t: 0 };
+  winShown = false; lastCollected = -1;
   document.getElementById('win').style.display = 'none';
-  showHud();
+  applyState((ex.kotak_reset(1), readOut()));
 }
 function showHud() {
   hud.textContent = `🍓 ${S.collected} / ${W.minigame.target}`;
   hud.style.opacity = 1; hudTimer = 4; // small top-right, fades when idle
 }
-const dist = (a,b) => Math.hypot(a[0]-b[0], a[1]-b[1]);
-function collides(p) {
-  return W.entities.some(e => e.collidable &&
-    Math.abs(p[0]-e.pos[0]) < e.size[0]/2 + 0.45 &&
-    Math.abs(p[1]-e.pos[1]) < e.size[2]/2 + 0.45);
+function stepFixed() {
+  const ix = (keys.d||keys.arrowright?1:0) - (keys.a||keys.arrowleft?1:0) + joy.x;
+  const iz = (keys.s||keys.arrowdown?1:0) - (keys.w||keys.arrowup?1:0) + joy.z;
+  ex.kotak_tick(Math.round(ix*1000), Math.round(iz*1000));
+  applyState(readOut());
 }
-function tick(dt) {
-  S.t += dt;
-  let ix = (keys.d||keys.arrowright?1:0) - (keys.a||keys.arrowleft?1:0) + joy.x;
-  let iz = (keys.s||keys.arrowdown?1:0) - (keys.w||keys.arrowup?1:0) + joy.z;
-  const len = Math.hypot(ix, iz); S.moving = len > 0.1;
-  if (S.moving) {
-    ix /= Math.max(len,1); iz /= Math.max(len,1);
-    S.facing = Math.atan2(ix, iz);
-    const step = W.minigame.player_speed * dt;
-    let n = [S.player[0] + ix*step, S.player[1]]; if (!collides(n)) S.player = n;
-    n = [S.player[0], S.player[1] + iz*step]; if (!collides(n)) S.player = n;
-    S.player[0] = Math.max(-W.ground.size[0]/2+0.45, Math.min(W.ground.size[0]/2-0.45, S.player[0]));
-    S.player[1] = Math.max(-W.ground.size[1]/2+0.45, Math.min(W.ground.size[1]/2-0.45, S.player[1]));
-  }
-  for (const b of S.berries) {
-    if (b.cooldown > 0) { b.cooldown -= dt; continue; }
-    if (dist(S.player, b.pos) <= W.minigame.collect_radius) {
-      b.cooldown = W.minigame.respawn_seconds;
-      if (!S.won) { S.collected++; showHud();
-        if (S.collected >= W.minigame.target) { S.won = true;
-          document.getElementById('win').style.display = 'flex'; } }
-    }
-  }
-  if (S.won) {
-    const t = [S.player[0] - Math.sin(S.facing)*1.6, S.player[1] - Math.cos(S.facing)*1.6];
-    const d = dist(S.rabbit, t);
-    if (d > 0.1) { const step = Math.min(W.minigame.player_speed*0.92*dt, d);
-      S.rabbit[0] += (t[0]-S.rabbit[0])/d*step; S.rabbit[1] += (t[1]-S.rabbit[1])/d*step; }
-  }
-  if (hudTimer > 0) { hudTimer -= dt; if (hudTimer <= 0) hud.style.opacity = 0; }
+function tick(dtSeconds) {
+  // Fixed-step accumulator: sim always advances in FIXED_DT_MS steps,
+  // exactly like `kotak simulate` (deterministic contract, ADR-0003).
+  accumulator += Math.min(dtSeconds * 1000, 250);
+  while (accumulator >= FIXED_DT_MS) { stepFixed(); accumulator -= FIXED_DT_MS; }
+  if (hudTimer > 0) { hudTimer -= dtSeconds; if (hudTimer <= 0) hud.style.opacity = 0; }
 }
 // --- rendering: flat-colour pseudo-3D boxes, no textures, blob shadows ---
 function shade(hex, f) {
@@ -173,10 +181,12 @@ function moveJoy(e) {
 }
 // Agent/test hooks: lets a headless agent verify state without a human.
 window.__kotak = { get state(){ return S; }, get world(){ return W; },
-  teleport(x,z){ S.player=[x,z]; }, reset };
-loadWorld().then(w => { W = w; reset();
+  teleport(x,z){ ex.kotak_teleport(Math.round(x*1000), Math.round(z*1000)); applyState(readOut()); },
+  reset };
+loadCore().then(() => { reset();
   const demo = new URLSearchParams(location.search).get('demo');
-  if (demo === 'win') { S.collected = W.minigame.target - 1; S.player = [...W.berries[0]]; showHud(); }
-  if (demo === 'collect') { S.player = [-2.5, 4.5]; }
+  if (demo === 'win') { ex.kotak_debug_set_collected(W.minigame.target - 1);
+    applyState(readOut()); window.__kotak.teleport(W.berries[0][0], W.berries[0][1]); }
+  if (demo === 'collect') { window.__kotak.teleport(-2.5, 4.5); }
   requestAnimationFrame(frame); })
   .catch(e => { document.getElementById('title').textContent = '⚠️ ' + e.message; });
