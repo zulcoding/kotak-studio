@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- Dot fix round (PR #3, 87/100 → re-review): fuel-first sandbox
+  demonstrated (fuel=50k stops all tested allocation bombs ≤6.4 ms;
+  tick200 fits 25k fuel, slice 2c starts at 50k not 200k), determinism
+  repeated 3 seeds × 5 native + 5 WASM runs identical per seed (claim
+  scoped to spike workload), spike deps exact-pinned with committed
+  lockfiles, bundle-growth math corrected (+441–507 KB gz, 7.7–8.7×).
+
+- Slice 2b spike: Rustia vs mlua Luau runtime measured (wasm32 build,
+  size, tick p50/p99 native+WASM, determinism, sandbox fuel/memory,
+  minigame script). Verdict: adopt Rustia (ADR-0004); mlua C++ needs
+  wasi-sdk/Emscripten for bare WASM. Report:
+  docs/spikes/slice2b-rustia-vs-mlua.md, code in spikes/ (excluded
+  from workspace/CI). No game/web behavior change.
+
 - Dot review fix round (PR #2, 84/100 → re-review): CLI/core reject
   non-finite / out-of-f32-range numeric edits before mutating (they
   serialized as JSON `null` and bricked the world file), `validate()`
